@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OrganizaT – Agenda web para estudiantes</title>
+<style>
+:root{--navy:#17294d;--blue:#2563eb;--bg:#f1f5fb;--card:#fff;--line:#dbe3f0;--text:#17233b;--muted:#61708b;--red:#dc2626;--amber:#d97706;--green:#16a34a}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{background:var(--navy);color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:1.3rem}header small{opacity:.8;display:block}
+header .who{display:flex;align-items:center;gap:12px;font-size:.9rem}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 40px}
+h2{margin:0 0 4px;font-size:1.25rem}h3{margin:0 0 12px;font-size:1rem}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.stats b{display:block;font-size:1.4rem;margin-top:4px}.stats span{font-size:.8rem;color:var(--muted)}
+.layout{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+label{display:block;font-size:.8rem;font-weight:600;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:.9rem;background:#fff}
+textarea{resize:vertical;min-height:64px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+button{font:inherit;font-size:.85rem;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;background:var(--blue);color:#fff}
+button.sec{background:#e5ecf9;color:var(--navy)}button.del{background:#fde4e4;color:var(--red)}button.link{background:none;color:#fff;text-decoration:underline;padding:0}
+.row{display:flex;gap:8px;margin-top:14px}
+.err{color:var(--red);font-size:.8rem;margin-top:8px;min-height:1em}
+.filters{display:flex;gap:8px;margin-bottom:12px}
+.task{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;border-left:5px solid var(--line)}
+.task.soon{border-left-color:var(--amber);background:#fff8eb}.task.late{border-left-color:var(--red);background:#fff1f1}.task.done{opacity:.7;border-left-color:var(--green)}
+.task h4{margin:0 0 2px;font-size:1rem}.meta{font-size:.8rem;color:var(--muted)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.tag{font-size:.72rem;padding:2px 8px;border-radius:99px;background:#e8eefc;color:#2a3f8f}
+.tag.Alta{background:#fde4e4;color:var(--red)}.tag.Media{background:#fef3d6;color:#9a5b00}.tag.Baja{background:#dcf5e5;color:#15703a}
+.tag.alert{background:var(--amber);color:#fff}.tag.alert.r{background:var(--red)}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.actions select{width:auto}
+.empty{text-align:center;color:var(--muted);padding:30px 10px;font-size:.9rem}
+#login{max-width:380px;margin:60px auto}
+.hide{display:none!important}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.task{border-left:1px solid var(--line)}
+.tag,.tag.Alta,.tag.Media,.tag.Baja{background:#e8eefc;color:#2a3f8f}
+.task .actions{display:block}.task .actions button{margin-right:6px}.task .actions select{width:100%;margin-top:10px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.filters{flex-direction:column}}
+@media(prefers-reduced-motion:no-preference){button{transition:filter .15s}button:hover{filter:brightness(.93)}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>OrganizaT</h1><small>Conectando tus tareas con tu tiempo de estudio</small></div>
+  <div class="who"><span>Agenda académica</span><span class="hide" id="who"><span id="userName"></span> · <button class="link" id="logout">Cerrar sesión</button></span></div>
+</header>
+
+<main>
+  <!-- Acceso (demostrativo) -->
+  <section id="login" class="card">
+    <h2>Accede a tu agenda</h2>
+    <p class="sub">Inicio de sesión demostrativo: no usa servidor.<br>Usuario: <b>estudiante</b> · Contraseña: <b>organizat2026</b></p>
+    <label for="email">Usuario</label><input id="email" value="estudiante" autocomplete="username">
+    <label for="pass">Contraseña</label><input id="pass" type="password" value="organizat2026" autocomplete="current-password">
+    <div class="err" id="loginErr" role="alert"></div>
+    <div class="row"><button id="btnLogin" type="button">Iniciar sesión</button><button id="btnShowRegister" type="button" class="sec">Crear cuenta</button></div>
+    <p class="sub" style="margin-top:14px">Prototipo académico: las cuentas se guardan únicamente en este navegador. No uses contraseñas reales.</p>
+  </section>
+
+  <!-- Registro de usuario (demostrativo, solo navegador) -->
+  <section id="register" class="card hide" style="max-width:380px;margin:60px auto">
+    <h2>Crear cuenta</h2>
+    <p class="sub">Regístrate para crear tu agenda en este navegador.</p>
+    <label for="regEmail">Correo electrónico *</label><input id="regEmail" type="email" autocomplete="off" placeholder="estudiante@ejemplo.com">
+    <label for="regPass">Contraseña * (mínimo 6 caracteres)</label><input id="regPass" type="password" autocomplete="new-password">
+    <label for="regConfirm">Confirmar contraseña *</label><input id="regConfirm" type="password" autocomplete="new-password">
+    <div class="err" id="regErr" role="alert"></div>
+    <div class="row"><button id="btnRegister" type="button">Registrarme</button><button id="btnBackLogin" type="button" class="sec">Volver</button></div>
+    <p class="sub" style="margin-top:14px">Solo demostración local. No utilices contraseñas personales.</p>
+  </section>
+
+  <!-- Agenda -->
+  <section id="app" class="hide">
+    <div class="top"><div><h2>Mi agenda</h2>
+    <p class="sub">Organiza tus responsabilidades y lleva el control de tus entregas.</p></div>
+    <button id="btnNew" type="button">+ Nueva tarea</button></div>
+    <div class="stats">
+      <div class="card"><span>Total de tareas</span><b id="sTotal">0</b></div>
+      <div class="card"><span>Pendientes</span><b id="sPend">0</b></div>
+      <div class="card"><span>Finalizadas</span><b id="sFin">0</b></div>
+    </div>
+    <div class="layout">
+      <form class="card" id="form" novalidate>
+        <h3 id="formTitle">Crear tarea</h3>
+        <label for="titulo">Título *</label><input id="titulo" placeholder="Ej. Entrega de programación">
+        <label for="materia">Materia *</label><input id="materia" placeholder="Ej. Ingeniería del Software">
+        <label for="desc">Descripción</label><textarea id="desc" placeholder="Detalles de la tarea"></textarea>
+        <label for="fecha">Fecha límite *</label><input id="fecha" type="date">
+        <label for="prio">Prioridad</label>
+        <select id="prio"><option>Alta</option><option selected>Media</option><option>Baja</option></select>
+        <label for="estado">Estado</label>
+        <select id="estado"><option>Pendiente</option><option>En proceso</option><option>Finalizada</option></select>
+        <div class="err" id="formErr" role="alert"></div>
+        <div class="row"><button type="submit" id="btnSave">Guardar tarea</button><button type="button" class="sec hide" id="btnCancel">Cancelar</button></div>
+      </form>
+      <div class="card">
+        <h3>Mis tareas</h3>
+        <div class="filters">
+          <select id="fEstado" aria-label="Filtrar por estado"><option value="">Todos los estados</option><option>Pendiente</option><option>En proceso</option><option>Finalizada</option></select>
+          <select id="fPrio" aria-label="Filtrar por prioridad"><option value="">Todas las prioridades</option><option>Alta</option><option>Media</option><option>Baja</option></select>
+        </div>
+        <div id="list"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const DIAS_ALERTA = 3; // días de anticipación para resaltar una tarea
+let tasks = [], editId = null;
+
+/* ---- Almacenamiento (localStorage) ---- */
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---- Registro e inicio de sesión demostrativos (CU-01 y CU-02) ---- */
+const USUARIO = 'estudiante', CLAVE = 'organizat2026';
+const accounts = () => load('organizat_accounts', {});
+const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+function showApp(name){
+  $('login').classList.add('hide'); $('register').classList.add('hide');
+  $('app').classList.remove('hide'); $('who').classList.remove('hide');
+  $('userName').textContent = name;
+  tasks = load('organizat_tasks_' + name, []); render();
+}
+$('btnShowRegister').onclick = () => {
+  $('login').classList.add('hide'); $('register').classList.remove('hide');
+  $('regErr').textContent = ''; $('regEmail').focus();
+};
+$('btnBackLogin').onclick = () => {
+  $('register').classList.add('hide'); $('login').classList.remove('hide');
+  $('loginErr').textContent = '';
+};
+$('btnRegister').onclick = () => {
+  const email = $('regEmail').value.trim().toLowerCase();
+  const pass = $('regPass').value, confirmPass = $('regConfirm').value;
+  if(!email || !pass || !confirmPass){ $('regErr').textContent = 'Completa todos los campos.'; return; }
+  if(!validEmail(email)){ $('regErr').textContent = 'Ingresa un correo electrónico válido.'; return; }
+  if(pass.length < 6){ $('regErr').textContent = 'La contraseña debe tener al menos 6 caracteres.'; return; }
+  if(pass !== confirmPass){ $('regErr').textContent = 'Las contraseñas no coinciden.'; return; }
+  const users = accounts();
+  if(users[email] || email === USUARIO){ $('regErr').textContent = 'Esta cuenta ya está registrada.'; return; }
+  // Solo para demostración académica local; no es autenticación segura.
+  users[email] = {password:pass}; save('organizat_accounts', users);
+  save('organizat_session', email); showApp(email);
+};
+$('btnLogin').onclick = () => {
+  const u = $('email').value.trim().toLowerCase(), p = $('pass').value;
+  if(!u || !p){ $('loginErr').textContent = 'Completa el usuario y la contraseña.'; return; }
+  const registered = accounts()[u];
+  if(!((u === USUARIO && p === CLAVE) || (registered && registered.password === p))){
+    $('loginErr').textContent = 'Usuario o contraseña incorrectos. Intenta de nuevo.'; return;
+  }
+  $('loginErr').textContent = '';
+  save('organizat_session', u); showApp(u);
+};
+$('pass').addEventListener('keydown', e => { if(e.key === 'Enter') $('btnLogin').click(); });
+$('regConfirm').addEventListener('keydown', e => { if(e.key === 'Enter') $('btnRegister').click(); });
+$('logout').onclick = () => { localStorage.removeItem('organizat_session'); location.reload(); };
+const user = () => load('organizat_session', null);
+const persist = () => save('organizat_tasks_' + user(), tasks);
+
+/* ---- Vencimiento (CU-08) ---- */
+function urgency(t){
+  if(t.estado === 'Finalizada') return null;
+  const hoy = new Date(); hoy.setHours(0,0,0,0);
+  const dias = Math.round((new Date(t.fecha + 'T00:00:00') - hoy) / 86400000);
+  if(dias < 0) return {cls:'late', txt:'Vencida'};
+  if(dias <= DIAS_ALERTA) return {cls:'soon', txt: dias === 0 ? 'Vence hoy' : `Vence en ${dias} día${dias>1?'s':''}`};
+  return null;
+}
+
+/* ---- Render (CU-03, CU-07) ---- */
+function render(){
+  $('sTotal').textContent = tasks.length;
+  $('sPend').textContent = tasks.filter(t => t.estado === 'Pendiente').length;
+  $('sFin').textContent = tasks.filter(t => t.estado === 'Finalizada').length;
+  const fe = $('fEstado').value, fp = $('fPrio').value;
+  const shown = tasks.filter(t => (!fe || t.estado === fe) && (!fp || t.prio === fp))
+                     .sort((a,b) => a.fecha.localeCompare(b.fecha));
+  $('list').innerHTML = shown.length ? shown.map(t => {
+    const u = urgency(t);
+    return `<article class="task ${t.estado==='Finalizada'?'done':''} ${u?u.cls:''}">
+      <h4>${esc(t.titulo)}</h4>
+      <div class="meta">${esc(t.materia)} · Fecha límite: ${esc(t.fecha)}</div>
+      ${t.desc ? `<p class="meta" style="color:var(--text)">${esc(t.desc)}</p>` : ''}
+      <div class="tags"><span class="tag ${t.prio}">Prioridad ${t.prio}</span><span class="tag">${t.estado}</span>${u?`<span class="tag alert ${u.cls==='late'?'r':''}">${u.txt}</span>`:''}</div>
+      <div class="actions">
+        <button class="sec" data-a="edit" data-id="${t.id}">Editar</button>
+        <button class="del" data-a="del" data-id="${t.id}">Eliminar</button>
+        <select data-a="state" data-id="${t.id}" aria-label="Cambiar estado">
+          ${['Pendiente','En proceso','Finalizada'].map(s=>`<option ${s===t.estado?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </div></article>`;
+  }).join('') : `<div class="empty">${tasks.length ? 'Ninguna tarea coincide con los filtros.' : 'No hay tareas para mostrar.<br>Crea una tarea con el formulario.'}</div>`;
+}
+
+/* ---- Crear / editar (CU-02, CU-04) ---- */
+function resetForm(){
+  editId = null; $('form').reset(); $('formTitle').textContent = 'Crear tarea';
+  $('btnSave').textContent = 'Guardar tarea'; $('btnCancel').classList.add('hide'); $('formErr').textContent = '';
+}
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const t = {titulo:$('titulo').value.trim(), materia:$('materia').value.trim(), desc:$('desc').value.trim(),
+             fecha:$('fecha').value, prio:$('prio').value, estado:$('estado').value};
+  if(!t.titulo || !t.materia || !t.fecha){ $('formErr').textContent = 'Título, materia y fecha límite son obligatorios.'; return; }
+  if(editId){ tasks = tasks.map(x => x.id === editId ? {...x, ...t} : x); }
+  else { tasks.push({id: Date.now().toString(36), ...t}); }
+  persist(); resetForm(); render();
+};
+$('btnCancel').onclick = resetForm;
+
+/* ---- Editar, eliminar, estado (CU-04, 05, 06) ---- */
+$('list').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  const t = tasks.find(x => x.id === b.dataset.id); if(!t) return;
+  if(b.dataset.a === 'edit'){
+    editId = t.id; $('titulo').value = t.titulo; $('materia').value = t.materia; $('desc').value = t.desc;
+    $('fecha').value = t.fecha; $('prio').value = t.prio; $('estado').value = t.estado;
+    $('formTitle').textContent = 'Editar tarea'; $('btnSave').textContent = 'Guardar cambios';
+    $('btnCancel').classList.remove('hide'); $('titulo').focus();
+  } else if(b.dataset.a === 'del' && confirm('¿Seguro que deseas eliminar esta tarea?')){
+    tasks = tasks.filter(x => x.id !== t.id); if(editId === t.id) resetForm(); persist(); render();
+  }
+});
+$('list').addEventListener('change', e => {
+  if(e.target.dataset.a !== 'state') return;
+  tasks = tasks.map(x => x.id === e.target.dataset.id ? {...x, estado: e.target.value} : x); persist(); render();
+});
+
+/* ---- Filtros ---- */
+$('fEstado').onchange = $('fPrio').onchange = render;
+$('btnNew').onclick = () => { resetForm(); $('titulo').focus(); };
+
+/* ---- Inicio ---- */
+if(user() && (user() === USUARIO || accounts()[user()])) showApp(user());
+else if(user()) localStorage.removeItem('organizat_session');
+</script>
+</body>
+</html>
